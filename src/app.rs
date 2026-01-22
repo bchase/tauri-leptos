@@ -1,7 +1,10 @@
+use leptos::leptos_dom;
 use leptos::task::spawn_local;
 use leptos::{ev::SubmitEvent, prelude::*};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
+use common::types::{Person};
+use common::commands;
 
 #[wasm_bindgen]
 extern "C" {
@@ -16,6 +19,11 @@ struct GreetArgs<'a> {
 
 #[component]
 pub fn App() -> impl IntoView {
+    // leptos_dom::log!("hi");
+    //     spawn_local(async move {
+    //         let new_msg = invoke("list_people", []).await.as_string().unwrap();
+    //     });
+
     let (count, set_count) = signal(0);
 
     let (name, set_name) = signal(String::new());
@@ -34,9 +42,7 @@ pub fn App() -> impl IntoView {
                 return;
             }
 
-            let args = serde_wasm_bindgen::to_value(&GreetArgs { name: &name }).unwrap();
-            // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-            let new_msg = invoke("greet", args).await.as_string().unwrap();
+            let new_msg = commands::greet(&name).await.unwrap();
             set_greet_msg.set(new_msg);
         });
     };
