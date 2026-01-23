@@ -1,5 +1,5 @@
 #[cfg(not(target_family = "wasm"))]
-use tauri::State;
+use tauri_interop::command::{TauriState};
 use crate::types::{Person};
 
 #[cfg(not(target_family = "wasm"))]
@@ -10,17 +10,33 @@ pub struct Config {
     pub db: Pool<Sqlite>,
 }
 
-#[cfg(not(target_family = "wasm"))]
+// #[tauri_interop::command]
+// pub async fn list_people() -> Result<Vec<Person>, String>{
+//     Ok(vec![Person {id: 1, name: "person".to_string()}])
+// }
+
 #[tauri_interop::command]
-pub async fn list_people(cfg: State<'_, Config>) -> Result<Vec<Person>, String>{
+pub async fn list_people(state: TauriState<'_, Config>) -> Result<Vec<Person>, String>{
     let rows = sqlx::query_as!(Person,
         r#"SELECT * FROM people;"#
     )
-        .fetch_all(&cfg.db)
+        .fetch_all(&state.db)
         .await
         .map_err(|e| e.to_string())?;
 
     Ok(rows)
+}
+
+#[tauri_interop::command]
+pub async fn insert_person(name: String, state: TauriState<'_, Config>) -> Result<Person, String>{
+    let row = sqlx::query_as!(Person,
+        r#"INSERT INTO people ( name ) VALUES ( $1 ) RETURNING *;"#, name
+    )
+        .fetch_one(&state.db)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(row)
 }
 
 #[tauri_interop::command]
