@@ -3,6 +3,7 @@ use leptos::task::spawn_local;
 use leptos::{ev::SubmitEvent, prelude::*};
 use common::types::{Person};
 use common::commands;
+use leptos::web_sys;
 // use serde::{Deserialize, Serialize};
 // use wasm_bindgen::prelude::*;
 
@@ -69,13 +70,19 @@ pub fn App() -> impl IntoView {
     let insert_person = move |ev: SubmitEvent| {
         ev.prevent_default();
         let name = name.get().to_string();
-        // leptos_dom::log!("{}", name);
-        // set_name.set(String::new());
         spawn_local(async move {
             let person: Person = commands::insert_person(name).await.unwrap();
             set_people.update(|people| people.push(person));
         })
     };
+
+    let delete_person = Action::new_local(move |id: &i64| {
+        let id = *id;
+        async move {
+            let person = commands::delete_person(id).await.unwrap();
+            set_people.update(|people| people.retain(|person| person.id != id));
+        }
+    });
 
     view! {
         <main class="container">
@@ -89,17 +96,27 @@ pub fn App() -> impl IntoView {
                     <tr>
                         <th>ID</th>
                         <th>Name</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     <For
                         each=move || people.get()
                         key=|row| row.id
-                        children=|row| {
+                        children=move |row| {
                             view! {
                                 <tr>
                                     <td>{ row.id }</td>
                                     <td>{ row.name }</td>
+                                    <td>
+                                        <button
+                                            on:click=move |_| {
+                                                delete_person.dispatch_local(row.id);
+                                            }
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
                                 </tr>
                             }
                         }
