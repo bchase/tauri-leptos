@@ -42,6 +42,7 @@ pub fn PersonTableRow(
     delete_prompting: RwSignal<Option<i64>>,
     delete: Action<i64, ()>,
 ) -> impl IntoView {
+    let person = person.clone();
     view! {
         <tr>
             <td>{ person.id }</td>
@@ -97,11 +98,12 @@ pub fn PersonTableRow(
 
 #[component]
 pub fn App() -> impl IntoView {
-    let (people, set_people) = signal(vec![]);
+    let people = RwSignal::new(vec![]);
 
     spawn_local(async move {
+        leptos_dom::log!("starting");
         let rows = commands::list_people().await.unwrap();
-        set_people.set(rows);
+        people.set(rows);
     });
 
     let (name, set_name) = signal(String::new());
@@ -117,7 +119,7 @@ pub fn App() -> impl IntoView {
         spawn_local(async move {
             match commands::insert_person(name).await {
                 Ok(person) =>
-                    set_people.update(|people| people.push(person)),
+                    people.update(|people| people.push(person)),
                 Err(err) =>
                     leptos_dom::log!("insert failed: {:?}", err),
             }
@@ -130,8 +132,11 @@ pub fn App() -> impl IntoView {
         let id = *id;
         async move {
             match commands::delete_person(id).await {
-                Ok(person) =>
-                    set_people.update(|people| people.retain(|person| person.id != id)),
+                Ok(person) => {
+                    people.update(|people| people.retain(|person| person.id != id));
+                    delete_prompting.set(None);
+                },
+
                 Err(err) =>
                     leptos_dom::log!("delete failed: {:?}", err),
             }
@@ -145,9 +150,9 @@ pub fn App() -> impl IntoView {
                 <button type="submit">Add</button>
             </form>
 
-            <span>
-            { move || format!("{:?}", delete_prompting.get()) }
-            </span>
+            // <span>
+            // { move || format!("{:?}", delete_prompting.get()) }
+            // </span>
 
             <table>
                 <thead>
