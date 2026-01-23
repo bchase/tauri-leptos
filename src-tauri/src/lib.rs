@@ -2,7 +2,7 @@ use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
 use common::commands::{Config};
 
 pub async fn connect_sqlite3() -> Result<SqlitePool, Box<dyn std::error::Error>> {
-    let db_url = "sqlite:../tauri-leptos.sqlite3";
+    let db_url = "sqlite:../../tauri-leptos.sqlite3";
 
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
