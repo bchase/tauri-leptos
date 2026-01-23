@@ -2,4 +2,8 @@
 /target/
 /Cargo.lock
 
+.scratch/
+
 .env
+
+*.sqlite3
