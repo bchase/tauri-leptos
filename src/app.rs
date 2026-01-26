@@ -71,11 +71,11 @@ pub fn PersonTableRow(
                                 Delete
                             </button>
                         }
-                    }.into_view().into_any(),
+                    }.into_any(),
                     DeleteState::DeleteHide => {
                         view! {
                         }
-                    }.into_view().into_any(),
+                    }.into_any(),
                     DeleteState::DeleteShow => {
                         view! {
                             <button
@@ -88,7 +88,7 @@ pub fn PersonTableRow(
                                 Delete
                             </button>
                         }
-                    }.into_view().into_any(),
+                    }.into_any(),
                 }
             }
             </td>
@@ -108,10 +108,11 @@ pub fn App() -> impl IntoView {
 
     let (name, set_name) = signal(String::new());
 
-    let update_name = move |ev| {
-        let str = event_target_value(&ev);
-        set_name.set(str);
-    };
+    // let update_name = move |ev: leptos::ev::InputEvent| {
+    //     // let str = event_target_value(&ev);
+    //     // set_name.set(str);
+    //     set_name.set(ev.target().value());
+    // };
 
     let insert_person = move |ev: SubmitEvent| {
         ev.prevent_default();
@@ -146,7 +147,11 @@ pub fn App() -> impl IntoView {
     view! {
         <main class="container">
             <form on:submit=insert_person>
-                <input on:input=update_name />
+                // <input on:input=update_name />
+                // <input on:input:target=update_name prop:value=name />
+                <input on:input:target=move |ev| {
+                    set_name.set(ev.target().value());
+                } prop:value=name />
                 <button type="submit">Add</button>
             </form>
 

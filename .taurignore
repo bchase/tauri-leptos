@@ -1,3 +1,6 @@
 /src
 /public
 /Cargo.toml
+/.scratch/
+/.scratch/*
+/.scratch/**/*
